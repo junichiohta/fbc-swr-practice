@@ -1,19 +1,22 @@
-import { useState, useEffect } from "react";
+import useSWR from "swr";
 import "./App.css";
 
 const url = "http://localhost:3001/200?sleep=2000";
 const headers = { Accept: "application/json" };
 
-function App() {
-  const [status, setStatus] = useState("");
-  
-  useEffect(() => {
-    fetch(url, { headers })
-      .then((res) => res.json())
-      .then((json) => setStatus(json.description))
-  }, []);
+const fetcher = (url) =>
+  fetch(url, { headers }).then((res) => {
+    if (!res.ok) throw new Error("Failed to fetch");
+    return res.json();
+  });
 
-  return <>{status && <p>Status : {status}</p>}</>;
+function App() {
+  const { data, error, isLoading } = useSWR(url, fetcher);
+
+  if (error) return <p>Failed to load.</p>;
+  if (isLoading) return <p>Loading...</p>;
+
+  return <p>Status : {data.description}</p>;
 }
 
 export default App;
